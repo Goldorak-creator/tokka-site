@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aperçu de ma carte — TOKKA</title>
+  <meta name="theme-color" content="#111111">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="tokka.css">
+
+  <style>
+    /* ===== Carte digitale (même rendu que la carte finale) ===== */
+    .tk-card{font-family:'Montserrat',sans-serif;background:#fff;width:100%;max-width:420px;margin:1rem auto 1.25rem;border-radius:32px;box-shadow:0 10px 40px rgba(0,0,0,.1);display:flex;flex-direction:column;overflow:hidden;color:#000}
+    .tk-card *{box-sizing:border-box}
+    .tk-top{display:flex;justify-content:space-between;align-items:flex-start;padding:32px 24px 16px}
+    .tk-photo{width:130px;height:130px;border-radius:50%;background:#e0e0e0;color:#8f8f8f;font-weight:800;font-size:38px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0}
+    .tk-photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .tk-head{text-align:right;padding-top:10px}
+    .tk-head .sub{font-size:15px;font-weight:500;margin-bottom:-2px}
+    .tk-head .ttl{font-size:42px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+    .tk-nm{padding:8px 24px 0;font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.25;white-space:nowrap;overflow:hidden}
+    .tk-nm span{display:inline-block}
+    .tk-jb{padding:2px 24px 24px;font-size:20px;line-height:1.25;max-height:calc(2.5em + 26px);overflow:hidden;overflow-wrap:anywhere}
+    .tk-links{display:flex;flex-direction:column;gap:14px;padding:0 24px 24px}
+    .tk-pill{position:relative;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;text-decoration:none;border-radius:50px;padding:18px 56px;font-size:16px;font-weight:600;transition:transform .2s ease,opacity .2s ease}
+    .tk-pill:active{transform:scale(.97);opacity:.9}
+    .tk-pill .ic{position:absolute;left:25px;font-size:22px}
+    .tk-foot{display:flex;gap:15px;padding:0 24px 32px;margin-top:auto}
+    .tk-btn{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;border-radius:50px;padding:15px 10px;font-weight:700;font-size:15px;line-height:1.3;border:2px solid #000;font-family:inherit;cursor:pointer}
+    .tk-btn.outline{background:#fff;color:#000}
+    .tk-btn.solid{background:#000;color:#fff}
+    .tk-btn:active{transform:scale(.95)}
+    .recap-wrap{max-width:420px;margin:0 auto 7rem}
+    .recap-wrap .panel{margin-bottom:1rem}
+    .rc-row{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;font-size:.95rem}
+    .rc-row span:first-child{color:#666}
+    .rc-row strong{text-align:right}
+    .rc-total{display:flex;justify-content:space-between;gap:1rem;padding-top:.8rem;margin-top:.4rem;border-top:1px solid #eee;font-size:1.1rem;font-weight:700}
+    .rc-edit{font-size:.85rem;color:#555;text-decoration:underline}
+    .ok-box{text-align:center;padding:1.4rem 1.1rem}
+    .ok-box .big{font-size:2.2rem}
+    .ok-box h2{margin:.4rem 0}
+    .ok-ref{display:inline-block;margin:.6rem 0;padding:.45rem .9rem;background:#f1f1f1;border-radius:10px;font-weight:700;letter-spacing:.5px}
+    .hidden{display:none !important}
+  </style>
+</head>
+<body class="body-gray">
+
+  <header class="page-head">
+    <a class="back" href="reseaux.html" id="back-link">&larr; Modifier</a>
+    <div class="logo">TOKKA</div>
+    <div style="min-width:5rem"></div>
+  </header>
+
+  <ol class="flow-progress" aria-label="Progression">
+    <li class="fp-step done"><span class="fp-dot">✓</span><span class="fp-label">Commande</span></li>
+    <li class="fp-line done"></li>
+    <li class="fp-step done"><span class="fp-dot">✓</span><span class="fp-label">Ma carte</span></li>
+    <li class="fp-line done"></li>
+    <li class="fp-step active"><span class="fp-dot">3</span><span class="fp-label">Aperçu</span></li>
+  </ol>
+
+  <main class="flow-main">
+    <h1 class="flow-title" id="page-title">Votre carte est prête</h1>
+    <p class="flow-sub" id="page-sub">Essayez-la : les liens sont cliquables comme sur la vraie carte. Si tout vous convient, confirmez votre commande en bas.</p>
+
+    <!-- ===== LA CARTE ===== -->
+    <div class="tk-card">
+      <div class="tk-top">
+        <div class="tk-photo" id="cd-photo"></div>
+        <div class="tk-head"><div class="sub">Carte digitale</div><div class="ttl">TOKKA</div></div>
+      </div>
+      <div class="tk-nm" id="cd-name"><span></span></div>
+      <div class="tk-jb" id="cd-job"></div>
+      <div class="tk-links" id="cd-links"></div>
+      <div class="tk-foot">
+        <a href="index.html" target="_blank" rel="noopener" class="tk-btn outline">Obtenir ma carte</a>
+        <a href="#" id="vcf-btn" class="tk-btn solid">Enregistrer le<br>Contact</a>
+      </div>
+    </div>
+
+    <!-- ===== RÉCAP / CONFIRMATION ===== -->
+    <div class="recap-wrap" id="recap-wrap">
+      <section class="panel">
+        <div class="panel-row"><h2>Votre commande</h2><a class="rc-edit" href="commande.html">Modifier</a></div>
+        <div class="rc-row"><span id="rc-cards-label">Cartes TOKKA</span><strong id="rc-cards"></strong></div>
+        <div class="rc-row hidden" id="rc-qr-row"><span>QR code au dos</span><strong id="rc-qr"></strong></div>
+        <div class="rc-row"><span id="rc-ship-label">Livraison</span><strong id="rc-ship"></strong></div>
+        <div class="rc-total"><span>Total à payer à la livraison</span><strong id="rc-total"></strong></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-row"><h2>Coordonnées</h2><a class="rc-edit" href="commande.html">Modifier</a></div>
+        <div class="rc-row"><span>Nom</span><strong id="rc-name"></strong></div>
+        <div class="rc-row"><span>Téléphone</span><strong id="rc-phone"></strong></div>
+        <div class="rc-row"><span>E-mail</span><strong id="rc-email"></strong></div>
+        <div class="rc-row"><span>Adresse</span><strong id="rc-addr"></strong></div>
+        <p class="muted" style="font-size:.85rem;margin:.6rem 0 0">Nous vous appellerons pour confirmer votre commande.</p>
+      </section>
+    </div>
+
+    <!-- Message de succès (affiché après l'envoi) -->
+    <section class="panel ok-box hidden" id="ok-box" style="max-width:420px;margin:0 auto 2rem">
+      <div class="big">✅</div>
+      <h2>Commande envoyée !</h2>
+      <p class="muted">Merci <span id="ok-name"></span>, nous vous appelons très vite pour confirmer.</p>
+      <div class="ok-ref" id="ok-ref"></div>
+      <p class="muted" style="font-size:.85rem">Gardez cette référence. Vous pouvez déjà enregistrer votre contact avec le bouton de la carte.</p>
+      <p><a class="btn btn-dark btn-square" href="index.html" style="display:inline-block">Retour à l'accueil</a></p>
+    </section>
+  </main>
+
+  <div class="sticky-bar" id="sticky">
+    <div class="sticky-in">
+      <div class="sticky-total"><small>Total à payer à la livraison</small><b id="st-total"></b></div>
+      <button type="button" class="btn btn-dark btn-square" id="btn-order">Confirmer et commander</button>
+    </div>
+  </div>
+
+  <script>
+    const ENDPOINT = 'commande.php';           // script PHP qui enregistre la commande en base
+
+    /* ===== Utilitaires ===== */
+    const $  = (s, r = document) => r.querySelector(s);
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const fmt = n => Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ');
+    const money = n => `${fmt(n)} FCFA`;
+    const store = {
+      get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+    const KEY = 'tokka_order';
+    function toast(msg, ms = 3000) {
+      // Toast autonome (ne dépend pas de tokka.css) : caché pour de bon quand il n'est pas affiché
+      let t = document.getElementById('tk-toast');
+      if (!t) {
+        const st = document.createElement('style');
+        st.textContent = '#tk-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translate(-50%,16px);max-width:90vw;background:#111;color:#fff;padding:14px 22px;border-radius:999px;font:600 .95rem Inter,sans-serif;text-align:center;z-index:2000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,transform .25s,visibility 0s linear .25s}#tk-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s,transform .25s,visibility 0s}';
+        document.head.appendChild(st);
+        t = document.createElement('div'); t.id = 'tk-toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+        document.body.appendChild(t);
+      }
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+    }
+
+    const NET = {
+      whatsapp: ['WhatsApp', 'fa-brands fa-whatsapp'], instagram: ['Instagram', 'fa-brands fa-instagram'],
+      tiktok: ['TikTok', 'fa-brands fa-tiktok'], snapchat: ['Snapchat', 'fa-brands fa-snapchat'],
+      linkedin: ['LinkedIn', 'fa-brands fa-linkedin-in'], facebook: ['Facebook', 'fa-brands fa-facebook-f'],
+      youtube: ['YouTube', 'fa-brands fa-youtube'], x: ['X', 'fa-brands fa-x-twitter'],
+      telegram: ['Telegram', 'fa-brands fa-telegram'], website: ['Site web', 'fa-solid fa-globe'],
+      portfolio: ['Portfolio', 'fa-solid fa-briefcase'], email: ['E-mail', 'fa-solid fa-envelope']
+    };
+    const safeHref = h => /^(https?:\/\/|mailto:)/i.test(h || '') ? h : null;
+
+    /* ===== Données ===== */
+    let order = store.get(KEY);
+    const card = order && order.card;
+    const links = ((order && order.links) || []).filter(l => NET[l.id] && safeHref(l.href));
+    const valid = !!(order && order.firstName && card && (card.firstName || card.lastName) && (card.title || '').trim() && links.length);
+    if (!valid) location.replace(order && order.firstName ? 'reseaux.html' : 'commande.html');
+    else main();
+
+    function main() {
+      const LAST = (card.lastName || '').toUpperCase(), FIRST = card.firstName || '';
+
+      /* ----- Carte ----- */
+      const initials = ((FIRST[0] || '') + (LAST[0] || '')).toUpperCase();
+      $('#cd-photo').innerHTML = card.photo ? `<img src="${card.photo}" alt="">` : esc(initials);
+      $('#cd-name span').textContent = `${LAST} ${FIRST}`.trim();
+      $('#cd-job').textContent = card.title || '';
+      if (!card.title) $('#cd-job').style.paddingBottom = '8px';
+      $('#cd-links').innerHTML = links.map(l =>
+        `<a class="tk-pill" href="${esc(safeHref(l.href))}" target="_blank" rel="noopener noreferrer"><i class="${NET[l.id][1]} ic"></i>${esc(NET[l.id][0])}</a>`).join('');
+
+      function fitName() {                                   // une seule ligne : la police s'ajuste
+        const row = $('#cd-name'), sp = row.firstElementChild;
+        let size = 26; row.style.fontSize = size + 'px';
+        const avail = row.clientWidth - 48;
+        while (sp.offsetWidth > avail && size > 12) { size--; row.style.fontSize = size + 'px'; }
+      }
+      fitName(); window.addEventListener('resize', fitName);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
+
+      /* ----- vCard dynamique : nom, prénom, téléphone du client (+ poste, e-mail, photo) ----- */
+      const vEsc = s => String(s).replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
+      const fold = line => {                                 // lignes de 75 caractères max (norme vCard)
+        const out = [line.slice(0, 75)];
+        for (let i = 75; i < line.length; i += 74) out.push(' ' + line.slice(i, i + 74));
+        return out.join('\r\n');
+      };
+      function buildVcf() {
+        const L = [
+          'BEGIN:VCARD', 'VERSION:3.0',
+          `N:${vEsc(LAST)};${vEsc(FIRST)};;;`,
+          `FN:${vEsc(`${FIRST} ${LAST}`.trim())}`
+        ];
+        if (order.phone) L.push(`TEL;TYPE=CELL:+225${order.phone}`);
+        if (order.email) L.push(`EMAIL;TYPE=INTERNET:${order.email}`);
+        if (card.title) L.push(`TITLE:${vEsc(card.title)}`);
+        if (card.photo && /^data:image\/jpeg;base64,/.test(card.photo)) L.push(`PHOTO;ENCODING=b;TYPE=JPEG:${card.photo.split(',')[1]}`);
+        L.push('END:VCARD');
+        return L.map(fold).join('\r\n') + '\r\n';
+      }
+      const vcfName = `${FIRST}_${LAST}`.trim().replace(/[^\p{L}\p{N}_-]+/gu, '_') || 'contact';
+      const vcfBtn = $('#vcf-btn');
+      vcfBtn.href = URL.createObjectURL(new Blob([buildVcf()], { type: 'text/vcard;charset=utf-8' }));
+      vcfBtn.download = `${vcfName}.vcf`;
+
+      /* ----- Récap ----- */
+      const qty = order.qty || 1;
+      $('#rc-cards-label').textContent = `Cartes TOKKA × ${qty}`;
+      $('#rc-cards').textContent = money(order.cards || 0);
+      $('#rc-qr-row').classList.toggle('hidden', !order.qr);
+      $('#rc-qr').textContent = money(order.qrAmount || 0);
+      $('#rc-ship-label').textContent = `Livraison (${order.commune || '—'})`;
+      $('#rc-ship').textContent = order.shippingPending ? 'À déterminer à l\'appel' : money(order.shipping || 0);
+      const totalTxt = order.total == null ? 'À déterminer' : money(order.total);
+      $('#rc-total').textContent = totalTxt; $('#st-total').textContent = totalTxt;
+      $('#rc-name').textContent = `${order.firstName} ${order.lastName || ''}`.trim();
+      $('#rc-phone').textContent = order.phone ? order.phone.replace(/(\d{2})(?=\d)/g, '$1 ') : '—';
+      $('#rc-email').textContent = order.email || '—';
+      $('#rc-addr').textContent = [order.address, order.commune].filter(Boolean).join(', ');
+
+      /* ----- Envoi de la commande ----- */
+      if (!order.clientRef) { order.clientRef = (crypto.randomUUID ? crypto.randomUUID() : 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10)); store.set(KEY, order); }
+
+      const btn = $('#btn-order');
+      btn.addEventListener('click', async () => {
+        if (btn.disabled) return;
+        btn.disabled = true; const label = btn.textContent; btn.textContent = 'Envoi en cours…';
+        const payload = {
+          clientRef: order.clientRef,
+          qty, qr: !!order.qr,
+          customer: { lastName: order.lastName || '', firstName: order.firstName, phone: order.phone, email: order.email || '' },
+          shipping: { commune: order.commune, address: order.address },
+          card: { lastName: card.lastName || '', firstName: card.firstName || '', title: card.title || '', photo: card.photo || null },
+          links: links.map(l => ({ id: l.id, raw: l.raw, cc: l.cc || null, href: l.href })),
+          displayedTotal: order.total
+        };
+        const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 25000);
+        try {
+          const res = await fetch(ENDPOINT, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload), signal: ctl.signal
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || 'Erreur serveur');
+          success(data.ref);
+        } catch (err) {
+          btn.disabled = false; btn.textContent = label;
+          toast(err.name === 'AbortError' ? 'Connexion trop lente. Réessayez.' : (err.message && err.message !== 'Failed to fetch' ? err.message : 'Envoi impossible. Vérifiez votre connexion et réessayez.'));
+        } finally { clearTimeout(timer); }
+      });
+
+      function success(ref) {
+        try { localStorage.removeItem(KEY); localStorage.removeItem('tokka_photo_src'); localStorage.setItem('tokka_last_ref', ref); } catch {}
+        $('#recap-wrap').classList.add('hidden'); $('#sticky').classList.add('hidden'); $('#back-link').classList.add('hidden');
+        $('#ok-box').classList.remove('hidden');
+        $('#ok-name').textContent = order.firstName; $('#ok-ref').textContent = 'Réf. ' + ref;
+        $('#page-title').textContent = 'Merci !';
+        $('#page-sub').textContent = 'Votre carte est enregistrée. Voici à quoi elle ressemblera.';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+  </script>
+</body>
+</html>

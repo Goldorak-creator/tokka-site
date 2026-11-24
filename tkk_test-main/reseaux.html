@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma carte — TOKKA</title>
+  <meta name="theme-color" content="#111111">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="tokka.css">
+
+  <style>
+    /* ===== Carte digitale (style du code 3, limité à .tk-card) ===== */
+    .tk-card{font-family:'Montserrat',sans-serif;background:#fff;width:100%;max-width:420px;margin:1rem auto 7rem;border-radius:32px;box-shadow:0 10px 40px rgba(0,0,0,.1);display:flex;flex-direction:column;overflow:hidden;color:#000}
+    .tk-card *{box-sizing:border-box}
+    .tk-top{display:flex;justify-content:space-between;align-items:flex-start;padding:32px 24px 16px}
+    .tk-photo-wrap{position:relative;display:block;width:130px;height:130px;flex-shrink:0;cursor:pointer}
+    .tk-photo{width:130px;height:130px;border-radius:50%;background:#e0e0e0;color:#8f8f8f;font-weight:800;font-size:16px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;overflow:hidden}
+    .tk-photo i{font-size:26px}
+    .tk-photo img{width:100%;height:100%;object-fit:cover;display:block}
+    .tk-photo-badge{position:absolute;right:0;bottom:0;width:36px;height:36px;border-radius:50%;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;border:3px solid #fff;pointer-events:none}
+    .wa-wrap{display:flex;gap:8px}
+    .wa-wrap .pk-input{flex:1;min-width:0}
+    .cc-btn{flex:0 0 auto;display:flex;align-items:center;gap:7px;border:2px solid #e5e5e5;background:#fff;border-radius:14px;padding:0 12px;font:600 .95rem 'Inter',sans-serif;cursor:pointer;color:#111}
+    .cc-btn img,.cc-item img{width:22px;height:16px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+    .cc-panel{border:2px solid #e5e5e5;border-radius:14px;margin-top:8px;overflow:hidden}
+    .cc-search{width:100%;border:0;border-bottom:2px solid #eee;padding:12px 14px;font:500 .95rem 'Inter',sans-serif;outline:none;background:#fff;color:#111}
+    .cc-list{max-height:220px;overflow:auto}
+    .cc-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font:500 .92rem 'Inter',sans-serif}
+    .cc-item:hover{background:#f5f5f5}
+    .cc-item .dial{margin-left:auto;color:#777;font-weight:600}
+    .cc-empty{padding:14px;color:#888;font-size:.9rem}
+    .sheet-btn{display:flex;align-items:center;gap:14px;width:100%;border:0;background:#f5f5f5;border-radius:14px;padding:15px 16px;margin-top:8px;font:600 .98rem 'Inter',sans-serif;color:#111;cursor:pointer;text-align:left}
+    .sheet-btn i{width:22px;text-align:center}
+    .sheet-btn.danger{color:#d33}
+    .sheet-btn.light{justify-content:center;background:#fff;border:2px solid #eee}
+    .ed-stage{position:relative;width:min(300px,100%);aspect-ratio:1;margin:0 auto 14px;border-radius:18px;overflow:hidden;background:#fff;touch-action:none;cursor:grab}
+    .ed-stage canvas{width:100%;height:100%;display:block}
+    .ed-mask{position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.55);border:2px solid #fff;pointer-events:none}
+    #ed-zoom{width:100%;accent-color:#000;margin-bottom:10px}
+    .ed-tools{display:flex;gap:8px;margin-bottom:14px}
+    .ed-tool{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;border:2px solid #e5e5e5;background:#fff;border-radius:14px;padding:10px 4px;font:600 .8rem 'Inter',sans-serif;color:#111;cursor:pointer}
+    .ed-tool i{font-size:18px}
+    .tk-head{text-align:right;padding-top:10px}
+    .tk-head .sub{font-size:15px;font-weight:500;margin-bottom:-2px}
+    .tk-head .ttl{font-size:42px;font-weight:900;letter-spacing:-1.5px;line-height:1}
+
+    /* Nom / prénoms : une seule ligne, taille ajustée automatiquement */
+    .tk-name{position:relative;display:flex;align-items:baseline;gap:.3em;padding:8px 24px 0;font-size:26px;font-weight:800;letter-spacing:-.5px;line-height:1.25;white-space:nowrap;overflow:hidden}
+    .tk-name input{font:inherit;letter-spacing:inherit;color:#000;background:transparent;border:0;border-bottom:1.5px dashed #c9c9c9;border-radius:0;padding:0;margin:0;outline:none;min-width:1.5ch;width:auto}
+    .tk-name input:focus{border-bottom-color:#000}
+    .tk-mirror{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none}
+
+    .tk-job{padding:4px 24px 24px}
+    .tk-job textarea{display:block;width:100%;height:calc(2.5em + 2px);font:400 20px/1.25 'Montserrat',sans-serif;color:#111;background:transparent;border:0;border-bottom:1.5px dashed #c9c9c9;border-radius:0;padding:0;margin:0;resize:none;overflow:hidden;outline:none}
+    .tk-job textarea:focus{border-bottom-color:#000}
+    .tk-card ::placeholder{color:#b5b5b5;opacity:1}
+    .tk-job textarea.error{border-bottom-color:#d33;border-bottom-style:solid}
+    .tk-err{margin:6px 0 0;color:#d33;font:600 13px 'Inter',sans-serif}
+
+    .tk-links{display:flex;flex-direction:column;gap:14px;padding:0 24px 20px}
+    .tk-empty{border:2px dashed #e1e1e1;border-radius:24px;padding:22px 16px;text-align:center;color:#a0a0a0;font-size:14px;font-weight:500}
+    .tk-pill{position:relative;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;border-radius:50px;padding:18px 56px;font-size:16px;font-weight:600;cursor:pointer;user-select:none;-webkit-user-select:none}
+    .tk-pill .ic{position:absolute;left:25px;font-size:22px}
+    .tk-pill .grip{position:absolute;right:6px;top:0;bottom:0;width:48px;display:flex;align-items:center;justify-content:center;opacity:.65;cursor:grab;touch-action:none}
+    .tk-pill.dragging{z-index:5;box-shadow:0 10px 26px rgba(0,0,0,.35);cursor:grabbing;opacity:.95}
+    .tk-foot{padding:0 24px 28px}
+    .tk-add{width:100%;background:#000;color:#fff;border:0;border-radius:50px;padding:17px 10px;font:700 15px 'Montserrat',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+    .tk-add:active{transform:scale(.97)}
+    .tk-hint{text-align:center;font-size:.8rem;color:#888;margin:-.25rem auto 1rem;max-width:420px}
+
+    /* ===== Fenêtres pop-up ===== */
+    .pk-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:1rem;z-index:1000}
+    .pk-overlay.show{display:flex}
+    .pk-box{background:#fff;color:#111;border-radius:26px;padding:22px;width:100%;max-width:440px;max-height:92vh;overflow:auto;font-family:'Inter',sans-serif}
+    .pk-box h2{margin:0 0 .2rem;font-size:1.25rem;font-weight:700}
+    .pk-box .pk-sub{margin:0 0 1rem;color:#6b6b6b;font-size:.92rem}
+    .pk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:6px}
+    @media (max-width:400px){.pk-grid{grid-template-columns:repeat(3,1fr)}}
+    .pk-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#fff;border:2px solid #e5e5e5;border-radius:18px;padding:16px 4px 12px;font:700 12.5px 'Inter',sans-serif;color:#111;cursor:pointer}
+    .pk-tile i{font-size:28px;line-height:1}
+    .pk-tile.filled{border-color:#000}
+    .pk-badge{display:none;position:absolute;top:-8px;right:-8px;width:22px;height:22px;border-radius:50%;background:#000;color:#fff;font-size:12px;align-items:center;justify-content:center;border:2px solid #fff}
+    .pk-tile.filled .pk-badge{display:flex}
+    .pk-back{background:none;border:0;font:600 .9rem 'Inter',sans-serif;color:#555;cursor:pointer;padding:0;margin-bottom:.8rem}
+    .pk-title{display:flex;align-items:center;gap:12px;margin-bottom:.9rem;font-size:1.2rem;font-weight:700}
+    .pk-title i{font-size:26px}
+    .pk-input{width:100%;font:500 1rem 'Inter',sans-serif;padding:14px 16px;border:2px solid #e5e5e5;border-radius:14px;outline:none;background:#fff;color:#111}
+    .pk-input:focus{border-color:#000}
+    .pk-input.error{border-color:#d33}
+    .pk-err{color:#d33;font-size:.85rem;min-height:1.2em;margin:.4rem 0 .6rem}
+    .pk-actions{display:flex;gap:.6rem;margin-top:.4rem}
+    .pk-btn{flex:1;border:0;border-radius:14px;padding:14px;font:700 .95rem 'Inter',sans-serif;cursor:pointer;background:#000;color:#fff}
+    .pk-btn.light{background:#f1f1f1;color:#111}
+    .pk-btn.danger{background:#fff;color:#d33;border:2px solid #f0c8c8}
+    .hidden{display:none !important}
+  </style>
+</head>
+<body class="body-gray">
+
+  <header class="page-head">
+    <a class="back" href="commande.html">&larr; Retour</a>
+    <div class="logo">TOKKA</div>
+    <div style="min-width:5rem"></div>
+  </header>
+
+  <ol class="flow-progress" aria-label="Progression">
+    <li class="fp-step done"><span class="fp-dot">✓</span><span class="fp-label">Commande</span></li>
+    <li class="fp-line done"></li>
+    <li class="fp-step active"><span class="fp-dot">2</span><span class="fp-label">Ma carte</span></li>
+    <li class="fp-line"></li>
+    <li class="fp-step"><span class="fp-dot">3</span><span class="fp-label">Aperçu</span></li>
+  </ol>
+
+  <main class="flow-main">
+    <h1 class="flow-title">Votre carte</h1>
+    <p class="flow-sub">Remplissez directement votre carte : ajoutez votre photo, touchez « Ajouter un lien », puis glissez les boutons pour choisir leur ordre.</p>
+
+    <!-- ===== LA CARTE ===== -->
+    <div class="tk-card" id="tk-card">
+      <div class="tk-top">
+        <div class="tk-photo-wrap" id="photo-btn" role="button" tabindex="0" aria-label="Photo de profil">
+          <span class="tk-photo" id="tk-photo"></span>
+          <span class="tk-photo-badge" id="photo-badge"><i class="fa-solid fa-camera"></i></span>
+        </div>
+        <input type="file" id="f-photo" accept="image/*" hidden>
+        <div class="tk-head"><div class="sub">Carte digitale</div><div class="ttl">TOKKA</div></div>
+      </div>
+
+      <div class="tk-name" id="tk-name">
+        <span class="tk-mirror" id="tk-mirror"></span>
+        <input id="f-last" type="text" maxlength="20" placeholder="NOM" autocomplete="off" aria-label="Nom">
+        <input id="f-first" type="text" maxlength="24" placeholder="Prénoms" autocomplete="off" aria-label="Prénoms">
+      </div>
+
+      <div class="tk-job">
+        <textarea id="f-job" rows="2" maxlength="70" placeholder="Poste / Fonction" aria-label="Poste ou fonction"></textarea>
+        <p class="tk-err hidden" id="job-err">Le poste / la fonction est obligatoire.</p>
+      </div>
+
+      <div class="tk-links" id="tk-links"></div>
+
+      <div class="tk-foot">
+        <button type="button" class="tk-add" id="btn-add"><i class="fa-solid fa-plus"></i> Ajouter un lien</button>
+      </div>
+    </div>
+
+    <p class="tk-hint">Seuls les réseaux remplis apparaissent sur votre carte.</p>
+    
+  </main>
+
+  <div class="sticky-bar">
+    <div class="sticky-in">
+      <div class="sticky-total"><small>Liens ajoutés</small><b id="count">0</b></div>
+      <button type="button" class="btn btn-dark btn-square" id="btn-next">Voir l'aperçu &rarr;</button>
+    </div>
+  </div>
+
+  <!-- ===== POP-UP : choix du réseau / saisie ===== -->
+  <div class="pk-overlay" id="pk" role="dialog" aria-modal="true">
+    <div class="pk-box">
+      <!-- Vue 1 : choix -->
+      <div id="view-pick">
+        <h2>Choisissez un réseau</h2>
+        <p class="pk-sub">Touchez un réseau pour renseigner votre lien. Touchez en dehors pour revenir à la carte.</p>
+        <div class="pk-grid" id="pk-grid"></div>
+      </div>
+      <!-- Vue 2 : saisie -->
+      <div id="view-input" class="hidden">
+        <button type="button" class="pk-back" id="pk-back">&larr; Retour</button>
+        <div class="pk-title"><i id="in-icon"></i><span id="in-label"></span></div>
+        <div class="wa-wrap">
+          <button type="button" class="cc-btn hidden" id="cc-btn" aria-label="Choisir le pays"></button>
+          <input class="pk-input" id="in-field" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+        </div>
+        <div class="cc-panel hidden" id="cc-panel">
+          <input class="cc-search" id="cc-search" type="text" placeholder="Rechercher un pays ou un indicatif" autocomplete="off">
+          <div class="cc-list" id="cc-list" role="listbox"></div>
+        </div>
+        <p class="pk-err" id="in-err"></p>
+        <div class="pk-actions">
+          <button type="button" class="pk-btn danger hidden" id="in-remove">Retirer</button>
+          <button type="button" class="pk-btn" id="in-ok">Confirmer</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Menu d'actions sur la photo ===== -->
+  <div class="pk-overlay" id="sheet" style="align-items:flex-end" role="dialog" aria-modal="true">
+    <div class="pk-box" style="max-width:480px">
+      <h2>Photo de profil</h2>
+      <p class="pk-sub" style="margin-bottom:.4rem">Que voulez-vous faire ?</p>
+      <button type="button" class="sheet-btn" data-act="edit"><i class="fa-solid fa-crop-simple"></i> Modifier (rogner, pivoter, miroir)</button>
+      <button type="button" class="sheet-btn" data-act="replace"><i class="fa-regular fa-image"></i> Remplacer la photo</button>
+      <button type="button" class="sheet-btn danger" data-act="delete"><i class="fa-regular fa-trash-can"></i> Supprimer la photo</button>
+      <button type="button" class="sheet-btn light" data-act="cancel">Annuler</button>
+    </div>
+  </div>
+
+  <!-- ===== Éditeur de photo ===== -->
+  <div class="pk-overlay" id="editor" role="dialog" aria-modal="true">
+    <div class="pk-box" style="max-width:380px">
+      <h2>Ajustez votre photo</h2>
+      <p class="pk-sub">Glissez pour recadrer, pincez ou utilisez le curseur pour zoomer.</p>
+      <div class="ed-stage" id="ed-stage"><canvas id="ed-canvas"></canvas><div class="ed-mask"></div></div>
+      <input type="range" id="ed-zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+      <div class="ed-tools">
+        <button type="button" class="ed-tool" id="ed-left"><i class="fa-solid fa-rotate-left"></i><span>Pivoter</span></button>
+        <button type="button" class="ed-tool" id="ed-right"><i class="fa-solid fa-rotate-right"></i><span>Pivoter</span></button>
+        <button type="button" class="ed-tool" id="ed-flip"><i class="fa-solid fa-left-right"></i><span>Miroir</span></button>
+      </div>
+      <div class="pk-actions">
+        <button type="button" class="pk-btn light" id="ed-cancel">Annuler</button>
+        <button type="button" class="pk-btn" id="ed-ok">Valider</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       UTILITAIRES
+       ========================================================= */
+    const $  = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const store = {
+      get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+    const KEY = 'tokka_order';
+    function toast(msg, ms = 3000) {
+      // Toast autonome (ne dépend pas de tokka.css) : caché pour de bon quand il n'est pas affiché
+      let t = document.getElementById('tk-toast');
+      if (!t) {
+        const st = document.createElement('style');
+        st.textContent = '#tk-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translate(-50%,16px);max-width:90vw;background:#111;color:#fff;padding:14px 22px;border-radius:999px;font:600 .95rem Inter,sans-serif;text-align:center;z-index:2000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,transform .25s,visibility 0s linear .25s}#tk-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s,transform .25s,visibility 0s}';
+        document.head.appendChild(st);
+        t = document.createElement('div'); t.id = 'tk-toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+        document.body.appendChild(t);
+      }
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+    }
+    function normalizePhoneCI(raw) {
+      const d = String(raw).replace(/[^\d+]/g, '').replace(/^\+?225/, '').replace(/^00225/, '').replace(/\D/g, '');
+      return /^\d{10}$/.test(d) ? d : null;
+    }
+
+    /* =========================================================
+       RÉSEAUX DISPONIBLES
+       ========================================================= */
+    const NETWORKS = [
+      { id: 'whatsapp',  label: 'WhatsApp',  icon: 'fa-brands fa-whatsapp',    ph: 'Numéro (ex: 01 02 03 04 05)' },
+      { id: 'instagram', label: 'Instagram', icon: 'fa-brands fa-instagram',   ph: '@votrepseudo ou lien' },
+      { id: 'tiktok',    label: 'TikTok',    icon: 'fa-brands fa-tiktok',      ph: '@votrepseudo ou lien' },
+      { id: 'snapchat',  label: 'Snapchat',  icon: 'fa-brands fa-snapchat',    ph: 'votre pseudo ou lien' },
+      { id: 'linkedin',  label: 'LinkedIn',  icon: 'fa-brands fa-linkedin-in', ph: 'votre-profil ou lien' },
+      { id: 'facebook',  label: 'Facebook',  icon: 'fa-brands fa-facebook-f',  ph: 'votre.page ou lien' },
+      { id: 'youtube',   label: 'YouTube',   icon: 'fa-brands fa-youtube',     ph: '@votrechaine ou lien' },
+      { id: 'x',         label: 'X',         icon: 'fa-brands fa-x-twitter',   ph: '@votrepseudo ou lien' },
+      { id: 'telegram',  label: 'Telegram',  icon: 'fa-brands fa-telegram',    ph: '@votrepseudo ou lien' },
+      { id: 'website',   label: 'Site web',  icon: 'fa-solid fa-globe',        ph: 'monsite.com' },
+      { id: 'portfolio', label: 'Portfolio', icon: 'fa-solid fa-briefcase',    ph: 'monportfolio.com' },
+      { id: 'email',     label: 'E-mail',    icon: 'fa-solid fa-envelope',     ph: 'vous@exemple.com' }
+    ];
+    const netById = id => NETWORKS.find(n => n.id === id);
+
+    const COUNTRIES = `ci|Côte d'Ivoire|225;sn|Sénégal|221;ml|Mali|223;bf|Burkina Faso|226;gn|Guinée|224;tg|Togo|228;bj|Bénin|229;ne|Niger|227;gh|Ghana|233;ng|Nigeria|234;cm|Cameroun|237;lr|Liberia|231;sl|Sierra Leone|232;gm|Gambie|220;gw|Guinée-Bissau|245;cv|Cap-Vert|238;mr|Mauritanie|222;ga|Gabon|241;cg|Congo|242;cd|RD Congo|243;cf|Centrafrique|236;td|Tchad|235;gq|Guinée équatoriale|240;st|Sao Tomé-et-Principe|239;ao|Angola|244;ma|Maroc|212;dz|Algérie|213;tn|Tunisie|216;ly|Libye|218;eg|Égypte|20;sd|Soudan|249;ss|Soudan du Sud|211;et|Éthiopie|251;er|Érythrée|291;dj|Djibouti|253;so|Somalie|252;ke|Kenya|254;ug|Ouganda|256;tz|Tanzanie|255;rw|Rwanda|250;bi|Burundi|257;mg|Madagascar|261;mu|Maurice|230;sc|Seychelles|248;km|Comores|269;mz|Mozambique|258;zm|Zambie|260;zw|Zimbabwe|263;mw|Malawi|265;na|Namibie|264;bw|Botswana|267;za|Afrique du Sud|27;ls|Lesotho|266;sz|Eswatini|268;re|La Réunion|262;yt|Mayotte|262;fr|France|33;be|Belgique|32;ch|Suisse|41;lu|Luxembourg|352;mc|Monaco|377;de|Allemagne|49;gb|Royaume-Uni|44;ie|Irlande|353;es|Espagne|34;pt|Portugal|351;it|Italie|39;nl|Pays-Bas|31;at|Autriche|43;dk|Danemark|45;se|Suède|46;no|Norvège|47;fi|Finlande|358;is|Islande|354;pl|Pologne|48;cz|Tchéquie|420;sk|Slovaquie|421;hu|Hongrie|36;ro|Roumanie|40;bg|Bulgarie|359;gr|Grèce|30;cy|Chypre|357;mt|Malte|356;hr|Croatie|385;si|Slovénie|386;rs|Serbie|381;ba|Bosnie-Herzégovine|387;me|Monténégro|382;mk|Macédoine du Nord|389;al|Albanie|355;md|Moldavie|373;ua|Ukraine|380;by|Biélorussie|375;ru|Russie|7;ee|Estonie|372;lv|Lettonie|371;lt|Lituanie|370;ad|Andorre|376;tr|Turquie|90;il|Israël|972;ps|Palestine|970;lb|Liban|961;sy|Syrie|963;jo|Jordanie|962;iq|Irak|964;sa|Arabie saoudite|966;ae|Émirats arabes unis|971;qa|Qatar|974;kw|Koweït|965;bh|Bahreïn|973;om|Oman|968;ye|Yémen|967;ir|Iran|98;af|Afghanistan|93;pk|Pakistan|92;in|Inde|91;bd|Bangladesh|880;lk|Sri Lanka|94;np|Népal|977;bt|Bhoutan|975;mv|Maldives|960;cn|Chine|86;hk|Hong Kong|852;mo|Macao|853;tw|Taïwan|886;jp|Japon|81;kr|Corée du Sud|82;mn|Mongolie|976;kz|Kazakhstan|7;uz|Ouzbékistan|998;kg|Kirghizistan|996;tj|Tadjikistan|992;tm|Turkménistan|993;az|Azerbaïdjan|994;am|Arménie|374;ge|Géorgie|995;th|Thaïlande|66;vn|Viêt Nam|84;kh|Cambodge|855;la|Laos|856;mm|Myanmar|95;my|Malaisie|60;sg|Singapour|65;id|Indonésie|62;ph|Philippines|63;bn|Brunei|673;us|États-Unis|1;ca|Canada|1;mx|Mexique|52;gt|Guatemala|502;bz|Belize|501;sv|Salvador|503;hn|Honduras|504;ni|Nicaragua|505;cr|Costa Rica|506;pa|Panama|507;cu|Cuba|53;ht|Haïti|509;co|Colombie|57;ve|Venezuela|58;ec|Équateur|593;pe|Pérou|51;bo|Bolivie|591;br|Brésil|55;py|Paraguay|595;uy|Uruguay|598;ar|Argentine|54;cl|Chili|56;gy|Guyana|592;sr|Suriname|597;gf|Guyane française|594;gp|Guadeloupe|590;mq|Martinique|596;au|Australie|61;nz|Nouvelle-Zélande|64;fj|Fidji|679;pf|Polynésie française|689;nc|Nouvelle-Calédonie|687;pg|Papouasie-Nouvelle-Guinée|675`
+      .split(';').map(x => { const [iso, name, dial] = x.split('|'); return { iso, name, dial }; })
+      .sort((a, b) => a.iso === 'ci' ? -1 : b.iso === 'ci' ? 1 : a.name.localeCompare(b.name, 'fr'));
+    const DIALS = new Set(COUNTRIES.map(c => c.dial));
+
+    // Analyse un numéro WhatsApp : accepte un numéro national (avec l'indicatif choisi) ou international (+33…, 00225…)
+    function waParse(raw, cc) {
+      const v = String(raw).trim();
+      if (!v) return null;
+      let code = cc || '225', d = v.replace(/\D/g, '');
+      if (/^(\+|00)/.test(v)) {
+        if (v.startsWith('00')) d = d.slice(2);
+        let found = false;
+        for (let len = 4; len >= 1; len--) {
+          if (DIALS.has(d.slice(0, len))) { code = d.slice(0, len); d = d.slice(len); found = true; break; }
+        }
+        if (!found) return null;
+      }
+      if (code === '225') return /^\d{10}$/.test(d) ? { code, num: d } : null;   // Côte d'Ivoire : 10 chiffres
+      d = d.replace(/^0+/, '');                                                  // retire le 0 de tête (autres pays)
+      if (d.length < 6 || d.length > 15 - code.length) return null;
+      return { code, num: d };
+    }
+
+    function buildHref(id, raw, cc) {
+      const v = raw.trim();
+      if (!v) return null;
+      if (id === 'email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? `mailto:${v}` : null;
+      if (/^https?:\/\//i.test(v)) return v;
+      const h = v.replace(/^@/, '');
+      const social = base => /^[\w.\-]+$/.test(h) ? base + h : null;
+      switch (id) {
+        case 'whatsapp':  { const w = waParse(v, cc); return w ? `https://wa.me/${w.code}${w.num}` : null; }
+        case 'instagram': return social('https://instagram.com/');
+        case 'tiktok':    return social('https://tiktok.com/@');
+        case 'snapchat':  return social('https://snapchat.com/add/');
+        case 'linkedin':  return social('https://linkedin.com/in/');
+        case 'facebook':  return social('https://facebook.com/');
+        case 'youtube':   return social('https://youtube.com/@');
+        case 'x':         return social('https://x.com/');
+        case 'telegram':  return social('https://t.me/');
+        default:          return /^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(v) ? `https://${v}` : null;
+      }
+    }
+
+    /* =========================================================
+       ÉTAT
+       ========================================================= */
+    const order = store.get(KEY) || {};
+    if (!order.firstName) location.replace('commande.html');       // pas de commande : retour
+    let links = (order.links || []).filter(l => netById(l.id)).map(l => ({ id: l.id, raw: l.raw || '', cc: l.cc }));
+    let photo = (order.card && order.card.photo) || '';
+    let photoSrc = store.get('tokka_photo_src') || '';       // original réduit (pour pouvoir re-rogner)
+
+    function saveDraft() {
+      const cur = store.get(KEY) || order;
+      store.set(KEY, {
+        ...cur,
+        card: { lastName: $('#f-last').value.trim(), firstName: $('#f-first').value.trim(), title: $('#f-job').value.trim(), photo },
+        links: links.map(l => ({ id: l.id, type: netById(l.id).label, raw: l.raw, cc: l.cc, href: buildHref(l.id, l.raw, l.cc) }))
+      });
+    }
+
+    /* =========================================================
+       NOM / PRÉNOMS / POSTE
+       ========================================================= */
+    const fLast = $('#f-last'), fFirst = $('#f-first'), fJob = $('#f-job');
+    const nameRow = $('#tk-name'), mirror = $('#tk-mirror');
+
+    const upperName = s => s.replace(/^\s+/, '').replace(/\s{2,}/g, ' ').toUpperCase();
+    // Première lettre de chaque mot en majuscule, le reste en minuscule (gère - et ')
+    const capName = s => s.replace(/^\s+/, '').replace(/\s{2,}/g, ' ').toLowerCase()
+      .replace(/(^|[\s\-'’])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+
+    function applyKeepCaret(input, fn) {
+      const pos = input.selectionStart, before = input.value;
+      const next = fn(before);
+      if (next !== before) {
+        input.value = next;
+        const p = Math.max(0, pos - (before.length - next.length));
+        try { input.setSelectionRange(p, p); } catch {}
+      }
+    }
+    function sizeInput(input) {
+      mirror.textContent = input.value || input.placeholder;
+      input.style.width = (mirror.offsetWidth + 3) + 'px';
+    }
+    function fitName() {
+      let size = 26;
+      nameRow.style.fontSize = size + 'px';
+      const avail = nameRow.clientWidth - 48;
+      for (;;) {
+        sizeInput(fLast); sizeInput(fFirst);
+        const total = fLast.offsetWidth + fFirst.offsetWidth + size * 0.3;
+        if (total <= avail || size <= 12) break;
+        size -= 1; nameRow.style.fontSize = size + 'px';
+      }
+    }
+    fLast.addEventListener('input', () => { applyKeepCaret(fLast, upperName); fitName(); saveDraft(); });
+    fFirst.addEventListener('input', () => { applyKeepCaret(fFirst, capName); fitName(); saveDraft(); });
+
+    // Poste / fonction : 2 lignes maximum
+    function clampJob() {
+      fJob.value = fJob.value.replace(/\s*\n+\s*/g, ' ').replace(/^\s+/, '');
+      let guard = 200;
+      while (fJob.scrollHeight > fJob.clientHeight + 1 && fJob.value.length && guard--) {
+        fJob.value = fJob.value.slice(0, -1);
+      }
+    }
+    fJob.addEventListener('keydown', e => { if (e.key === 'Enter') e.preventDefault(); });
+    fJob.addEventListener('input', () => { clampJob(); saveDraft(); });
+
+    // Valeurs de départ
+    const savedCard = order.card || {};
+    fLast.value = upperName(savedCard.lastName ?? order.lastName ?? '');
+    fFirst.value = capName(savedCard.firstName ?? order.firstName ?? '');
+    fJob.value = savedCard.title || '';
+    window.addEventListener('resize', fitName);
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(() => { fitName(); clampJob(); });
+    fitName(); clampJob();
+
+    /* =========================================================
+       LIENS SUR LA CARTE (+ glisser-déposer)
+       ========================================================= */
+    const list = $('#tk-links');
+
+    function renderLinks() {
+      $('#count').textContent = links.length;
+      if (!links.length) {
+        list.innerHTML = '<div class="tk-empty">Votre carte n\'a aucun lien pour le moment.<br>Touchez « Ajouter un lien » ci-dessous.</div>';
+        return;
+      }
+      list.innerHTML = links.map(l => {
+        const n = netById(l.id);
+        return `<div class="tk-pill" data-id="${l.id}" role="button" tabindex="0" aria-label="Modifier ${esc(n.label)}">
+          <i class="${n.icon} ic"></i>${esc(n.label)}
+          <span class="grip" aria-label="Déplacer"><i class="fa-solid fa-grip-lines"></i></span>
+        </div>`;
+      }).join('');
+    }
+
+    list.addEventListener('click', e => {
+      if (e.target.closest('.grip')) return;
+      const pill = e.target.closest('.tk-pill');
+      if (pill) openInput(pill.dataset.id, 'card');
+    });
+    list.addEventListener('keydown', e => {
+      if (e.key !== 'Enter') return;
+      const pill = e.target.closest('.tk-pill');
+      if (pill) openInput(pill.dataset.id, 'card');
+    });
+
+    list.addEventListener('pointerdown', e => {
+      const grip = e.target.closest('.grip');
+      if (!grip) return;
+      e.preventDefault();
+      const pill = grip.closest('.tk-pill');
+      pill.classList.add('dragging');
+      const r0 = pill.getBoundingClientRect();
+      const grab = e.clientY - (r0.top + r0.height / 2);
+
+      const move = ev => {
+        pill.style.transform = 'none';
+        const others = [...list.children].filter(c => c !== pill);
+        let ref = null;
+        for (const s of others) {
+          const sr = s.getBoundingClientRect();
+          if (ev.clientY < sr.top + sr.height / 2) { ref = s; break; }
+        }
+        if (pill.nextElementSibling !== ref) list.insertBefore(pill, ref);
+        const nr = pill.getBoundingClientRect();
+        pill.style.transform = `translateY(${ev.clientY - grab - (nr.top + nr.height / 2)}px)`;
+      };
+      const up = () => {
+        window.removeEventListener('pointermove', move);
+        window.removeEventListener('pointerup', up);
+        window.removeEventListener('pointercancel', up);
+        pill.style.transform = '';
+        pill.classList.remove('dragging');
+        links = $$('.tk-pill', list).map(p => links.find(l => l.id === p.dataset.id)).filter(Boolean);
+        saveDraft();
+      };
+      window.addEventListener('pointermove', move);
+      window.addEventListener('pointerup', up);
+      window.addEventListener('pointercancel', up);
+    });
+
+    /* =========================================================
+       POP-UP : choix du réseau puis saisie
+       ========================================================= */
+    const pk = $('#pk'), viewPick = $('#view-pick'), viewInput = $('#view-input');
+    let current = null, openedFrom = 'pick';
+
+    function renderPicker() {
+      $('#pk-grid').innerHTML = NETWORKS.map(n => {
+        const filled = links.some(l => l.id === n.id);
+        return `<button type="button" class="pk-tile ${filled ? 'filled' : ''}" data-id="${n.id}" aria-pressed="${filled}">
+          <span class="pk-badge"><i class="fa-solid fa-check"></i></span>
+          <i class="${n.icon}"></i><span>${n.label}</span></button>`;
+      }).join('');
+    }
+    function showPicker() {
+      renderPicker();
+      viewInput.classList.add('hidden'); viewPick.classList.remove('hidden');
+      pk.classList.add('show'); current = null;
+    }
+    function closePopup() { pk.classList.remove('show'); current = null; }
+
+    function openInput(id, from) {
+      const n = netById(id), l = links.find(x => x.id === id);
+      current = id; openedFrom = from;
+      $('#in-icon').className = n.icon;
+      $('#in-label').textContent = n.label;
+      const f = $('#in-field');
+      const isWa = id === 'whatsapp';
+      f.type = id === 'email' ? 'email' : (isWa ? 'tel' : 'text');
+      f.placeholder = isWa ? 'Numéro de téléphone' : n.ph; f.value = l ? l.raw : '';
+      $('#cc-btn').classList.toggle('hidden', !isWa);
+      $('#cc-panel').classList.add('hidden');
+      if (isWa) setCountry((l && l.cc) || '225');
+      f.classList.remove('error'); $('#in-err').textContent = '';
+      $('#in-remove').classList.toggle('hidden', !l);
+      $('#pk-back').classList.toggle('hidden', from === 'card');
+      viewPick.classList.add('hidden'); viewInput.classList.remove('hidden');
+      pk.classList.add('show');
+      setTimeout(() => f.focus(), 30);
+    }
+    function afterInput() { if (openedFrom === 'card') closePopup(); else showPicker(); }
+
+    /* ----- Sélecteur d'indicatif (WhatsApp) ----- */
+    let selCode = '225';
+    const flagUrl = iso => `https://flagcdn.com/w40/${iso}.png`;
+    const flagImg = iso => `<img src="${flagUrl(iso)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`;
+    const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    function setCountry(code, iso) {
+      const c = (iso && COUNTRIES.find(x => x.iso === iso)) || COUNTRIES.find(x => x.dial === code) || COUNTRIES[0];
+      selCode = c.dial;
+      $('#cc-btn').innerHTML = `${flagImg(c.iso)}<span>+${c.dial}</span><i class="fa-solid fa-chevron-down" style="font-size:.7rem;color:#888"></i>`;
+    }
+    function renderCountries(q) {
+      const nq = norm(q.trim()), dq = nq.replace(/^\+/, ''), isNum = /^\d+$/.test(dq);
+      const res = COUNTRIES.filter(c => !nq || (isNum ? c.dial.startsWith(dq) : norm(c.name).includes(nq)));
+      $('#cc-list').innerHTML = res.length
+        ? res.map(c => `<div class="cc-item" role="option" data-dial="${c.dial}" data-iso="${c.iso}">${flagImg(c.iso)}<span>${esc(c.name)}</span><span class="dial">+${c.dial}</span></div>`).join('')
+        : '<div class="cc-empty">Aucun pays trouvé</div>';
+    }
+    $('#cc-btn').addEventListener('click', () => {
+      const panel = $('#cc-panel');
+      const open = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !open);
+      if (open) { $('#cc-search').value = ''; renderCountries(''); setTimeout(() => $('#cc-search').focus(), 30); }
+    });
+    $('#cc-search').addEventListener('input', e => renderCountries(e.target.value));
+    $('#cc-list').addEventListener('click', e => {
+      const it = e.target.closest('.cc-item'); if (!it) return;
+      setCountry(it.dataset.dial, it.dataset.iso);
+      $('#cc-panel').classList.add('hidden');
+      $('#in-field').focus();
+    });
+
+    $('#btn-add').addEventListener('click', showPicker);
+    $('#pk-grid').addEventListener('click', e => {
+      const t = e.target.closest('.pk-tile'); if (t) openInput(t.dataset.id, 'pick');
+    });
+    $('#pk-back').addEventListener('click', showPicker);
+    pk.addEventListener('click', e => { if (e.target === pk) closePopup(); });          // clic en dehors → retour à la carte
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closePopup(); });
+
+    function confirmInput() {
+      let raw = $('#in-field').value.trim();
+      const f = $('#in-field');
+      let cc, href;
+      if (current === 'whatsapp') {
+        const w = waParse(raw, selCode);
+        href = w ? `https://wa.me/${w.code}${w.num}` : null;
+        if (w) { raw = w.num; cc = w.code; }
+      } else href = buildHref(current, raw);
+      if (!href) {
+        f.classList.add('error');
+        $('#in-err').textContent = !raw ? 'Renseignez ce champ ou touchez « Retour ».' : (current === 'whatsapp' ? 'Numéro invalide pour ce pays.' : 'Lien ou identifiant invalide.');
+        return;
+      }
+      const l = links.find(x => x.id === current);
+      if (l) { l.raw = raw; l.cc = cc; } else links.push({ id: current, raw, cc });
+      renderLinks(); saveDraft(); afterInput();
+    }
+    $('#in-ok').addEventListener('click', confirmInput);
+    $('#in-field').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); confirmInput(); } });
+    $('#in-field').addEventListener('input', () => { $('#in-field').classList.remove('error'); $('#in-err').textContent = ''; });
+    $('#in-remove').addEventListener('click', () => {
+      links = links.filter(l => l.id !== current);
+      renderLinks(); saveDraft(); afterInput();
+    });
+
+    /* =========================================================
+       CONTINUER
+       ========================================================= */
+    function saveAndGo() {
+      saveDraft();
+      const cur = store.get(KEY) || order;
+      store.set(KEY, { ...cur, linksDone: true });
+      location.href = 'apercu.html';
+    }
+    function checkName() {
+      if (fLast.value.trim().length < 2 || fFirst.value.trim().length < 2) {
+        toast('Renseignez votre nom et vos prénoms sur la carte.');
+        (fLast.value.trim().length < 2 ? fLast : fFirst).focus();
+        return false;
+      }
+      if (!fJob.value.trim()) {                                  // poste / fonction obligatoire
+        fJob.classList.add('error'); $('#job-err').classList.remove('hidden');
+        toast('Renseignez votre poste / fonction sur la carte.');
+        fJob.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        fJob.focus({ preventScroll: true });
+        return false;
+      }
+      return true;
+    }
+    fJob.addEventListener('input', () => { fJob.classList.remove('error'); $('#job-err').classList.add('hidden'); });
+    $('#btn-next').addEventListener('click', () => {
+      if (!checkName()) return;
+      if (!links.length) { toast('Ajoutez au moins un lien sur votre carte.'); return; }
+      saveAndGo();
+    });
+
+    /* =========================================================
+       PHOTO : menu d'actions + éditeur (rogner, pivoter, miroir)
+       ========================================================= */
+    const photoBox = $('#tk-photo'), fileIn = $('#f-photo');
+    const sheet = $('#sheet'), editor = $('#editor');
+
+    function renderPhoto() {
+      photoBox.innerHTML = photo ? `<img src="${photo}" alt="Votre photo">` : '<i class="fa-solid fa-camera"></i><span>Photo</span>';
+      $('#photo-badge').innerHTML = `<i class="fa-solid ${photo ? 'fa-pen' : 'fa-camera'}"></i>`;
+    }
+    function persistSrc() {
+      try { photoSrc ? localStorage.setItem('tokka_photo_src', JSON.stringify(photoSrc)) : localStorage.removeItem('tokka_photo_src'); } catch {}
+    }
+
+    // Clic sur la photo : pas de photo → galerie directement ; sinon → menu d'actions
+    function onPhotoTap() { photo ? sheet.classList.add('show') : fileIn.click(); }
+    $('#photo-btn').addEventListener('click', onPhotoTap);
+    $('#photo-btn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onPhotoTap(); } });
+
+    sheet.addEventListener('click', e => {
+      if (e.target === sheet) { sheet.classList.remove('show'); return; }
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      sheet.classList.remove('show');
+      const act = b.dataset.act;
+      if (act === 'replace') fileIn.click();
+      if (act === 'delete') {
+        photo = ''; photoSrc = ''; persistSrc(); renderPhoto(); saveDraft(); toast('Photo supprimée.');
+      }
+      if (act === 'edit') loadImage(photoSrc || photo).then(img => openEditor(img, null)).catch(() => toast('Impossible d\'ouvrir la photo.'));
+    });
+
+    function loadImage(src) {
+      return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+    }
+
+    // Nouvelle photo choisie dans la galerie → réduite (max 1000 px) puis ouverte dans l'éditeur
+    fileIn.addEventListener('change', async e => {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { toast('Choisissez une image.'); return; }
+      const url = URL.createObjectURL(file);
+      try {
+        const img = await loadImage(url);
+        const k = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        const src = c.toDataURL('image/jpeg', 0.85);
+        openEditor(await loadImage(src), src);
+      } catch { toast('Impossible de lire cette image.'); }
+      URL.revokeObjectURL(url);
+    });
+
+    /* ----- Éditeur ----- */
+    const edCv = $('#ed-canvas'), edCtx = edCv.getContext('2d'), edStage = $('#ed-stage'), edZoom = $('#ed-zoom');
+    const ed = { img: null, newSrc: null, rot: 0, flip: false, zoom: 1, ox: 0, oy: 0, V: 280 };
+
+    function edDims() {
+      const w = ed.img.naturalWidth, h = ed.img.naturalHeight, odd = ed.rot % 180 !== 0;
+      const W = odd ? h : w, H = odd ? w : h;
+      return { W, H, base: ed.V / Math.min(W, H) };
+    }
+    function edClamp() {
+      const { W, H, base } = edDims(), s = base * ed.zoom;
+      const mx = Math.max(0, (W * s - ed.V) / 2), my = Math.max(0, (H * s - ed.V) / 2);
+      ed.ox = Math.min(mx, Math.max(-mx, ed.ox)); ed.oy = Math.min(my, Math.max(-my, ed.oy));
+    }
+    function edDraw(ctx, size) {
+      const k = size / ed.V, s = edDims().base * ed.zoom * k;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, size, size);
+      ctx.translate(size / 2 + ed.ox * k, size / 2 + ed.oy * k);
+      ctx.scale(ed.flip ? -1 : 1, 1);                      // miroir horizontal à l'écran
+      ctx.rotate(ed.rot * Math.PI / 180);
+      ctx.scale(s, s);
+      ctx.drawImage(ed.img, -ed.img.naturalWidth / 2, -ed.img.naturalHeight / 2);
+    }
+    function edRender() { edClamp(); edDraw(edCtx, edCv.width); edZoom.value = ed.zoom; }
+
+    function openEditor(img, newSrc) {
+      Object.assign(ed, { img, newSrc, rot: 0, flip: false, zoom: 1, ox: 0, oy: 0 });
+      editor.classList.add('show');
+      ed.V = edStage.clientWidth || 280;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      edCv.width = edCv.height = Math.round(ed.V * dpr);
+      edRender();
+    }
+    function closeEditor() { editor.classList.remove('show'); ed.img = null; }
+
+    $('#ed-left').addEventListener('click', () => { ed.rot = (ed.rot + 270) % 360; edRender(); });
+    $('#ed-right').addEventListener('click', () => { ed.rot = (ed.rot + 90) % 360; edRender(); });
+    $('#ed-flip').addEventListener('click', () => { ed.flip = !ed.flip; edRender(); });
+    edZoom.addEventListener('input', () => { ed.zoom = +edZoom.value; edRender(); });
+    edStage.addEventListener('wheel', e => { e.preventDefault(); ed.zoom = Math.min(4, Math.max(1, ed.zoom - e.deltaY * 0.002)); edRender(); }, { passive: false });
+
+    // Glisser (1 doigt) + pincer (2 doigts)
+    const ptrs = new Map(); let lastDist = 0;
+    edStage.addEventListener('pointerdown', e => { edStage.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); lastDist = 0; });
+    edStage.addEventListener('pointermove', e => {
+      const p = ptrs.get(e.pointerId); if (!p || !ed.img) return;
+      if (ptrs.size === 1) { ed.ox += e.clientX - p.x; ed.oy += e.clientY - p.y; }
+      p.x = e.clientX; p.y = e.clientY;
+      if (ptrs.size === 2) {
+        const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (lastDist) ed.zoom = Math.min(4, Math.max(1, ed.zoom * d / lastDist));
+        lastDist = d;
+      }
+      edRender();
+    });
+    const edUp = e => { ptrs.delete(e.pointerId); lastDist = 0; };
+    edStage.addEventListener('pointerup', edUp); edStage.addEventListener('pointercancel', edUp);
+
+    $('#ed-ok').addEventListener('click', () => {
+      const out = document.createElement('canvas');
+      out.width = out.height = 400;
+      edDraw(out.getContext('2d'), 400);
+      photo = out.toDataURL('image/jpeg', 0.88);
+      if (ed.newSrc) { photoSrc = ed.newSrc; persistSrc(); }
+      closeEditor(); renderPhoto(); saveDraft();
+    });
+    $('#ed-cancel').addEventListener('click', closeEditor);
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Escape') return;
+      if (editor.classList.contains('show')) closeEditor(); else sheet.classList.remove('show');
+    });
+
+    renderPhoto();
+
+    renderLinks();
+  </script>
+</body>
+</html>

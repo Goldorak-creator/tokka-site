@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ma commande — TOKKA</title>
+  <meta name="theme-color" content="#111111">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="tokka.css">
+
+  <!-- Styles ajoutés (note de livraison) -->
+  <style>
+    .ship-note{font-size:.8rem;color:#666;margin:.35rem 0 0}
+  </style>
+</head>
+<body class="body-gray">
+
+  <header class="page-head">
+    <a class="back" href="index.html">&larr; Accueil</a>
+    <div class="logo">TOKKA</div>
+    <div style="min-width:5rem"></div>
+  </header>
+
+  <!-- Étapes -->
+  <ol class="flow-progress" aria-label="Progression">
+    <li class="fp-step active"><span class="fp-dot">1</span><span class="fp-label">Commande</span></li>
+    <li class="fp-line"></li>
+    <li class="fp-step"><span class="fp-dot">2</span><span class="fp-label">Ma carte</span></li>
+    <li class="fp-line"></li>
+    <li class="fp-step"><span class="fp-dot">3</span><span class="fp-label">Aperçu</span></li>
+  </ol>
+
+  <main class="flow-main">
+    <h1 class="flow-title">Votre commande</h1>
+    <p class="flow-sub">Choisissez votre quantité et dites-nous où livrer votre carte.</p>
+
+    <form id="order-form" novalidate>
+
+      <!-- Commande + total en direct -->
+      <section class="panel">
+        <div class="panel-row"><h2>Carte TOKKA</h2><span class="muted" style="font-size:.9rem"><span data-fmt="PRICE"></span> / carte</span></div>
+        <span class="tag-green">Code QR à l'arrière</span>
+
+        <div class="order-line" style="margin-top:.75rem">
+          <span style="font-weight:600">Quantité</span>
+          <div class="stepper">
+            <button type="button" data-qty="-1" aria-label="Diminuer">−</button>
+            <span data-qty-value>1</span>
+            <button type="button" data-qty="1" aria-label="Augmenter">+</button>
+          </div>
+        </div>
+
+        <hr class="divider">
+
+        <div class="order-line"><span class="muted">Cartes TOKKA × <span data-qty-value>1</span></span><strong data-sim="cards"></strong></div>
+        <div class="order-line hidden" id="line-qr"><span class="muted">QR code au dos</span><strong data-sim="qr"></strong></div>
+
+        <div class="live-total">
+          <small>Prix carte(s)</small>
+          <!-- MODIF : data-sim="subtotal" (cartes seules) au lieu de "total" -->
+          <b data-sim="subtotal">5500 <span>FCFA</span></b>
+        </div>
+      </section>
+
+      <!-- Coordonnées -->
+      <section class="panel">
+        <h2>Vos coordonnées</h2>
+        <div class="stack">
+          <div class="field"><label for="lastName">Nom</label><input id="lastName" class="input" type="text" autocomplete="family-name" maxlength="40" placeholder="Ex: AMEGAH"><p class="field-error" data-err="lastName"></p></div>
+          <div class="field"><label for="firstName">Prénoms</label><input id="firstName" class="input" type="text" autocomplete="given-name" maxlength="60" placeholder="Ex: Yann-Christ"><p class="field-error" data-err="firstName"></p></div>
+          <div class="field"><label for="phone">Numéro de téléphone</label><input id="phone" class="input" type="tel" inputmode="tel" autocomplete="tel" placeholder="Ex: 07 00 00 00 00"><p class="field-error" data-err="phone"></p></div>
+          <div class="field"><label for="email">Adresse e-mail</label><input id="email" class="input" type="email" autocomplete="email" placeholder="vous@exemple.com"><p class="field-error" data-err="email"></p></div>
+        </div>
+      </section>
+
+      <!-- Livraison -->
+      <section class="panel">
+        <h2>Livraison</h2>
+        <p class="panel-hint"></p>
+        <div class="stack">
+          <div class="field"><label for="commune">Commune</label>
+            <select id="commune" class="input">
+              <option value="">Choisir…</option>
+              <option>Cocody</option><option>Plateau</option><option>Marcory</option><option>Treichville</option>
+              <option>Yopougon</option><option>Abobo</option><option>Adjamé</option><option>Koumassi</option>
+              <option>Port-Bouët</option><option>Bingerville</option><option>Grand-Bassam</option><option>Autre (hors abidjan)</option>
+            </select>
+            <p class="field-error" data-err="commune"></p>
+          </div>
+
+          <!-- AJOUT : ligne prix de la livraison (même style que la ligne des cartes) -->
+          <div class="order-line" id="line-ship">
+            <span class="muted">Livraison</span>
+            <strong id="ship-price">—</strong>
+          </div>
+          <p class="ship-note hidden" id="ship-note">Prix de l'expédition à déterminer lors de l'appel de confirmation.</p>
+
+          <div class="field"><label for="address">Quartier / repère</label><input id="address" class="input" type="text" autocomplete="street-address" placeholder="Ex: Riviera 2, près de la pharmacie"><p class="field-error" data-err="address"></p></div>
+          <label class="terms"><input type="checkbox" class="check" id="terms"><span>J'accepte les <a href="#">conditions de vente</a> et je comprends que l'acompte confirme ma réservation.</span></label>
+          <p class="field-error" data-err="terms"></p>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <!-- Barre fixe : total + bouton -->
+  <div class="sticky-bar">
+    <div class="sticky-in">
+      <div class="sticky-total"><small>Total à payer à la livraison </small><b data-sim="total">5500 FCFA</b><span></span></div>
+      <button type="submit" form="order-form" class="btn btn-dark btn-square">Continuer &rarr;</button>
+    </div>
+  </div>
+
+
+  <script>
+    /* =========================================================
+       CONFIGURATION (mêmes valeurs que dans index.html)
+       ========================================================= */
+    const CONFIG = {
+      PRICE:5500,
+      DEPOSIT: 1500,
+      QR_PRICE: 1000
+    };
+
+    /* AJOUT : tarifs de livraison */
+    const OTHER_ZONE = 'Autre (hors abidjan)';
+    const SHIPPING = { 'Cocody': 1500, 'Grand-Bassam': 3000, 'Port-Bouët': 3000 };
+    const SHIPPING_DEFAULT = 2000;          // toutes les autres communes d'Abidjan
+
+    /* =========================================================
+       UTILITAIRES
+       ========================================================= */
+    const $  = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+    const fmt = n => Math.round(n).toLocaleString('fr-FR').replace(/[\u202f\u00a0]/g, ' ');
+    const money = n => `${fmt(n)} FCFA`;
+    const store = {
+      get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+    };
+    const KEY = 'tokka_order';
+    function toast(msg, ms = 3000) {
+      // Toast autonome (ne dépend pas de tokka.css) : caché pour de bon quand il n'est pas affiché
+      let t = document.getElementById('tk-toast');
+      if (!t) {
+        const st = document.createElement('style');
+        st.textContent = '#tk-toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 120px);transform:translate(-50%,16px);max-width:90vw;background:#111;color:#fff;padding:14px 22px;border-radius:999px;font:600 .95rem Inter,sans-serif;text-align:center;z-index:2000;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,transform .25s,visibility 0s linear .25s}#tk-toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s,transform .25s,visibility 0s}';
+        document.head.appendChild(st);
+        t = document.createElement('div'); t.id = 'tk-toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite');
+        document.body.appendChild(t);
+      }
+      t.textContent = msg; t.classList.add('show');
+      clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), ms);
+    }
+    function setError(input, msg) {
+      if (!input) return;
+      const out = $(`[data-err="${input.id}"]`);
+      input.classList.toggle('error', !!msg);
+      if (out) out.textContent = msg || '';
+    }
+    // Téléphone ivoirien : 10 chiffres, avec ou sans +225 / 00225
+    function normalizePhoneCI(raw) {
+      const d = String(raw).replace(/[^\d+]/g, '').replace(/^\+?225/, '').replace(/^00225/, '').replace(/\D/g, '');
+      return /^\d{10}$/.test(d) ? d : null;
+    }
+
+    $$('[data-fmt]').forEach(el => el.textContent = money(CONFIG[el.dataset.fmt]));
+
+    /* =========================================================
+       COMMANDE : quantité, QR, livraison et total en direct
+       ========================================================= */
+    const saved = store.get(KEY) || {};
+    const order = { qty: Math.min(20, Math.max(1, +saved.qty || 1)), qr: !!saved.qr };
+
+    // Retourne : 0 (commune non choisie), un montant, ou null (à déterminer)
+    function shippingPrice() {
+      const c = $('#commune').value;
+      if (!c) return 0;
+      if (c === OTHER_ZONE) return null;
+      return SHIPPING[c] ?? SHIPPING_DEFAULT;
+    }
+
+    function totals() {
+      const cards = CONFIG.PRICE * order.qty;
+      const qr = order.qr ? CONFIG.QR_PRICE * order.qty : 0;
+      const subtotal = cards + qr;
+      const ship = shippingPrice();                       // null = à déterminer
+      const total = ship === null ? null : subtotal + ship;
+      const deposit = CONFIG.DEPOSIT * order.qty + qr;
+      return { cards, qr, subtotal, ship, total, deposit, remaining: Math.max(subtotal - deposit, 0) };
+    }
+
+    const TBD = 'À déterminer';
+
+    function update() {
+      const t = totals();
+      $$('[data-qty-value]').forEach(e => e.textContent = order.qty);
+      $('#line-qr').classList.toggle('hidden', !order.qr);
+
+      $$('[data-sim]').forEach(e => {
+        const v = t[e.dataset.sim];
+        const txt = v === null ? TBD : money(v);
+        if (e.textContent !== txt) {
+          e.textContent = txt;
+          e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump');
+        }
+      });
+
+      // Ligne livraison
+      const commune = $('#commune').value;
+      let shipTxt;
+      if (!commune) shipTxt = '—';
+      else if (t.ship === null) shipTxt = TBD;
+      else shipTxt = '+ ' + money(t.ship);
+      $('#ship-price').textContent = shipTxt;
+      $('#ship-note').classList.toggle('hidden', t.ship !== null);
+    }
+
+    $$('[data-qty]').forEach(b => b.addEventListener('click', () => {
+      order.qty = Math.min(20, Math.max(1, order.qty + +b.dataset.qty));
+      update();
+    }));
+    $('#commune').addEventListener('change', update);
+
+    /* =========================================================
+       FORMULAIRE
+       ========================================================= */
+    const FIELDS = ['firstName', 'lastName', 'phone', 'email', 'title', 'company', 'commune', 'address']
+      .filter(id => $('#' + id));                          // ignore les champs absents de la page
+    FIELDS.forEach(id => { if (saved[id]) $('#' + id).value = saved[id]; });
+    if (saved.firstName || saved.commune) $('#terms').checked = true;   // retour en arrière : déjà accepté
+
+    $('#order-form').addEventListener('input', e => { if (e.target.id) setError(e.target, ''); });
+
+    function validate() {
+      let ok = true;
+      const v = id => ($('#' + id) ? $('#' + id).value.trim() : '');
+      const has = id => !!$('#' + id);
+      const rules = [
+        ['firstName', v('firstName').length >= 2, 'Entrez votre prénom.'],
+        ['lastName', v('lastName').length >= 2, 'Entrez votre nom.'],
+        ['phone', !!normalizePhoneCI(v('phone')), 'Numéro invalide (10 chiffres attendus).'],
+        ['email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email')), 'Entrez une adresse e-mail valide.'],
+        ['commune', !!v('commune'), 'Choisissez votre commune.'],
+        ['address', v('address').length >= 3, 'Indiquez un quartier ou un repère.']
+      ].filter(r => has(r[0]));
+      rules.forEach(([id, valid, msg]) => { setError($('#' + id), valid ? '' : msg); if (!valid) ok = false; });
+      const terms = $('#terms');
+      $('[data-err="terms"]').textContent = terms.checked ? '' : 'Veuillez accepter les conditions.';
+      if (!terms.checked) ok = false;
+      if (!ok) {
+        const first = $('.input.error');
+        if (first) { first.scrollIntoView({ behavior: 'smooth', block: 'center' }); first.focus({ preventScroll: true }); }
+        else $('#terms').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return ok;
+    }
+
+    /* =========================================================
+       ENREGISTREMENT → étape suivante (Ma carte)
+       ========================================================= */
+    function newRef() {
+      try { return crypto.randomUUID(); } catch { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+    }
+    $('#order-form').addEventListener('submit', e => {
+      e.preventDefault();
+      if (!validate()) { toast('Vérifiez les champs en rouge.'); return; }
+      const data = {};
+      FIELDS.forEach(id => data[id] = $('#' + id).value.trim());
+      if (data.phone) data.phone = normalizePhoneCI(data.phone);
+      const t = totals();
+      store.set(KEY, {
+        ...saved, ...data,
+        clientRef: saved.clientRef || newRef(),             // identifiant anti-doublon pour l'envoi final
+        qty: order.qty, qr: order.qr,
+        cards: t.cards, qrAmount: t.qr,
+        shipping: t.ship,                                   // null = à déterminer à l'appel
+        shippingPending: t.ship === null,
+        total: t.total,                                     // null = à déterminer
+        deposit: t.deposit, remaining: t.remaining,
+        links: saved.links || [], status: 'draft'
+      });
+      location.href = 'reseaux.html';
+    });
+
+    update();
+  </script>
+
+</body>
+</html>
